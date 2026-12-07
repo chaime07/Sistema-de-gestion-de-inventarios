@@ -31,3 +31,36 @@ Aplicación web empresarial para registrar productos, entradas, salidas y existe
    python -m http.server 8080 -d prototipo
    ```
    Luego visita `http://localhost:8080`.
+
+---
+
+## Estructura del Proyecto
+
+```text
+├── docs/                          # Documentación de análisis y diseño
+│   ├── backlog.md
+│   ├── casos_prueba_base.md
+│   ├── documento_requisitos.md
+│   ├── modelo_er.md
+│   └── schema.sql
+└── prototipo/                     # Prototipo web interactivo
+    ├── index.html                 # Estructura principal (layout, vistas y modales)
+    ├── css/
+    │   ├── styles.css             # Variables, layout, sidebar, topbar y responsive
+    │   └── components.css         # Tarjetas, KPIs, tablas y badges de estado
+    └── js/
+        ├── app.js                 # Punto de entrada e inicialización
+        ├── core/
+        │   └── navigation.js      # Navegación entre vistas y búsqueda global
+        ├── data/
+        │   └── mockData.js        # Datos iniciales de demostración
+        ├── modules/               # Lógica de cada módulo (dashboard, CRUD, reportes)
+        │   ├── categories.js
+        │   ├── dashboard.js
+        │   ├── movements.js
+        │   ├── products.js
+        │   ├── reports.js
+        │   └── proveedores.js
+        └── utils/
+            └── helpers.js         # Formateadores, utilidades y toasts
+```
