@@ -11,6 +11,7 @@ window.InvenPro = window.InvenPro || {};
     app.modules.renderSuppliers();
     app.modules.renderMovements();
     app.modules.renderReports();
+    app.modules.renderUsers();
   }
 
   app.renderAll = renderAll;
@@ -21,6 +22,8 @@ window.InvenPro = window.InvenPro || {};
     app.modules.initCategories();
     app.modules.initSuppliers();
     app.modules.initMovements();
+    app.modules.initReports();
+    app.modules.initUsers();
     renderAll();
   });
 })(window.InvenPro);

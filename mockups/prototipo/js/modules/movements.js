@@ -5,30 +5,45 @@ window.InvenPro.modules = window.InvenPro.modules || {};
   function renderMovements() {
     const { getProd } = app.utils;
     const t = document.getElementById('filterMovType').value;
-    const pid = document.getElementById('filterMovProduct').value;
-    const filtered = [...app.state.movements]
-      .reverse()
-      .filter((m) => (!t || m.type === t) && (!pid || String(m.productId) === pid));
+    const user = document.getElementById('filterMovUser').value;
+    const from = document.getElementById('filterMovFrom').value;
+    const to = document.getElementById('filterMovTo').value;
 
-    document.getElementById('movementsTableBody').innerHTML = filtered
-      .map((m) => {
-        const p = getProd(m.productId);
-        const typeCls = m.type === 'entrada' ? 'status-in' : m.type === 'salida' ? 'status-exit' : 'status-adj';
-        const sign = m.type === 'salida' ? '-' : '+';
-        return `
+    const filtered = [...app.state.movements].reverse().filter((m) => {
+      const dateOnly = m.date.slice(0, 10);
+      return (
+        (!t || m.type === t) &&
+        (!user || m.user === user) &&
+        (!from || dateOnly >= from) &&
+        (!to || dateOnly <= to)
+      );
+    });
+
+    document.getElementById('movementsTableBody').innerHTML =
+      filtered
+        .map((m) => {
+          const p = getProd(m.productId);
+          const typeCls = m.type === 'entrada' ? 'status-in' : m.type === 'salida' ? 'status-exit' : 'status-adj';
+          const sign = m.type === 'salida' ? '-' : '+';
+          const qtyCls = m.type === 'salida' ? 'text-danger' : m.type === 'entrada' ? 'text-success' : 'text-primary';
+          return `
           <tr>
-            <td class="small text-muted">${m.date}</td>
+            <td class="font-mono small text-muted">${m.date}</td>
+            <td>
+              <div class="fw-medium">${p ? p.name : 'Producto'}</div>
+              <div class="font-mono small text-muted">${p ? p.sku : ''}</div>
+            </td>
             <td><span class="badge-status ${typeCls} text-capitalize">${m.type}</span></td>
-            <td class="fw-medium">${p ? p.name : 'Producto'}</td>
-            <td class="text-center fw-bold">${sign}${m.qty}</td>
-            <td class="text-center text-muted">${m.prev}</td>
-            <td class="text-center fw-semibold">${m.next}</td>
-            <td class="small"><span class="fw-semibold">${m.ref || '-'}</span> · ${m.reason}</td>
+            <td class="text-center font-mono fw-bold ${qtyCls}">${sign}${m.qty}</td>
+            <td class="text-center font-mono small">${m.prev} &rarr; ${m.next}</td>
+            <td class="small"><span class="font-mono fw-semibold">${m.ref || '-'}</span> · ${m.reason}</td>
             <td class="small text-muted">${m.user}</td>
           </tr>
         `;
-      })
-      .join('');
+        })
+        .join('') || `<tr><td colspan="7" class="text-center text-muted py-4">No hay movimientos en el rango seleccionado.</td></tr>`;
+
+    document.getElementById('movementsPaginationInfo').textContent = `Mostrando ${filtered.length} de ${app.state.movements.length} movimientos del período`;
   }
 
   function updateMovStockHint() {
@@ -45,7 +60,7 @@ window.InvenPro.modules = window.InvenPro.modules || {};
   }
 
   function initMovements() {
-    ['filterMovType', 'filterMovProduct'].forEach((id) => {
+    ['filterMovType', 'filterMovUser', 'filterMovFrom', 'filterMovTo'].forEach((id) => {
       document.getElementById(id).addEventListener('change', renderMovements);
     });
 
@@ -84,7 +99,7 @@ window.InvenPro.modules = window.InvenPro.modules || {};
         next,
         ref,
         reason,
-        user: 'Carlos Mendoza'
+        user: app.state.currentUser.name
       });
 
       if (type === 'salida') app.state.monthlySeries.salidas[5] += qty;

@@ -1,0 +1,203 @@
+/* Cards & KPIs */
+.app-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.kpi-card {
+  padding: 1.2rem 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+}
+
+.kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.kpi-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+/* Info Banners */
+.info-banner {
+  background-color: #EFF6FF;
+  border: 1px solid #DBEAFE;
+  color: #1E40AF;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* Tables */
+.table > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom-color: #F1F5F9;
+}
+
+.table thead th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+  background-color: #FAFAFA;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Status & Role Badges (Pill with dot) */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  padding: 0.28em 0.75em;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.status-ok,
+.status-in {
+  background: #DCFCE7;
+  color: #00513C;
+}
+
+.status-low,
+.status-exit {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.status-out,
+.role-admin {
+  background: #FFE4E6;
+  color: #9F1239;
+}
+
+.status-adj,
+.role-almacenista {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.role-auditor {
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.status-inactive {
+  background: #F3F4F6;
+  color: #4B5563;
+}
+
+/* Segmented Tabs (Reportes) */
+.segmented-tabs {
+  display: inline-flex;
+  background-color: #F1F5F9;
+  padding: 0.25rem;
+  border-radius: 10px;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.segmented-tab {
+  border: none;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.segmented-tab.active {
+  background-color: #FFFFFF;
+  color: var(--text-main);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Pagination */
+.pagination-btn {
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: var(--secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pagination-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Activity Feed (Dashboard) */
+.activity-item {
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid #F1F5F9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+/* Mobile filter chips */
+.filter-chip {
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: var(--secondary);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}

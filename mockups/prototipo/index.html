@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvenPro — Ferretería Industrial</title>
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Google Fonts: Space Grotesk, DM Sans, IBM Plex Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Material Symbols Outlined -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- SCREEN 0: INICIO DE SESIÓN -->
+  <div id="loginScreen" class="login-wrapper d-none">
+    <div class="text-center mb-4">
+      <div class="login-brand-box">
+        <span class="material-symbols-outlined" style="font-size: 26px;">warehouse</span>
+      </div>
+      <h1 class="h4 fw-bold mb-1">InvenPro</h1>
+      <p class="text-muted small mb-0">Sistema de Gestión de Inventarios · Ferretería Industrial</p>
+    </div>
+
+    <div class="login-card">
+      <h2 class="h5 fw-bold mb-1">Iniciar sesión</h2>
+      <p class="text-muted small mb-4">Ingresa tus credenciales institucionales para acceder según tu rol.</p>
+
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Correo electrónico</label>
+          <input type="email" class="form-control" id="loginEmail" value="carlos.mendoza@ferreindustrial.co" required>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-semibold mb-0">Contraseña</label>
+            <a href="#" class="small text-decoration-none" style="color: var(--primary);" onclick="event.preventDefault(); showToast('Se envió enlace de recuperación al correo institucional');">¿Olvidaste tu contraseña?</a>
+          </div>
+          <div class="input-group">
+            <input type="password" class="form-control" id="loginPassword" value="••••••••" required>
+            <button class="btn btn-outline-subtle" type="button" id="togglePasswordBtn" aria-label="Mostrar contraseña">
+              <span class="material-symbols-outlined" id="togglePasswordIcon" style="font-size: 18px;">visibility</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+          <label class="form-check-label small text-muted" for="rememberMe">
+            Mantener sesión activa en este equipo
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary-carmesi w-100 py-2 mb-3">
+          Ingresar al sistema
+        </button>
+      </form>
+
+      <div class="border-top pt-3 text-center">
+        <div class="small fw-medium text-muted">Control de acceso RBAC: Admin · Almacenista · Auditor</div>
+        <div class="text-muted" style="font-size: 0.74rem;">Protegido con cifrado bcrypt y sesiones seguras HTTPS.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <span class="material-symbols-outlined">warehouse</span>
+        </div>
+        <div>
+          <div class="font-display fw-bold lh-sm" style="font-size: 1.05rem;">InvenPro</div>
+          <div class="text-muted" style="font-size: 0.72rem;">Ferretería Industrial</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" data-view="dashboard">
+          <span class="material-symbols-outlined">dashboard</span> Dashboard
+        </a>
+        <a class="sidebar-link" data-view="productos">
+          <span class="material-symbols-outlined">inventory_2</span> Productos
+        </a>
+        <a class="sidebar-link" data-view="categorias">
+          <span class="material-symbols-outlined">category</span> Categorías
+        </a>
+        <a class="sidebar-link" data-view="proveedores">
+          <span class="material-symbols-outlined">local_shipping</span> Proveedores
+        </a>
+        <a class="sidebar-link" data-view="movimientos">
+          <span class="material-symbols-outlined">swap_horiz</span> Movimientos (Kardex)
+        </a>
+        <a class="sidebar-link" data-view="reportes">
+          <span class="material-symbols-outlined">assessment</span> Reportes
+        </a>
+
+        <div class="nav-section-label mt-3">Administración</div>
+        <a class="sidebar-link" data-view="usuarios">
+          <span class="material-symbols-outlined">manage_accounts</span> Usuarios y roles
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
+          <div class="avatar-circle" id="sidebarUserAvatar">CM</div>
+          <div class="overflow-hidden">
+            <div class="fw-semibold text-truncate" id="sidebarUserName" style="font-size: 0.85rem;">Carlos Mendoza</div>
+            <div class="text-muted text-truncate" id="sidebarUserRole" style="font-size: 0.72rem;">Administrador</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline-subtle p-1" id="logoutBtn" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <span class="material-symbols-outlined" style="font-size: 18px;">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-outline-subtle btn-sm d-lg-none" id="toggleSidebarBtn" aria-label="Abrir menú">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <h1 class="h5 mb-0 fw-bold" id="pageTitle">Dashboard Principal</h1>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <div class="input-group input-group-sm d-none d-md-flex" style="width: 250px;">
+            <span class="input-group-text bg-light border-end-0">
+              <span class="material-symbols-outlined text-muted" style="font-size: 17px;">search</span>
+            </span>
+            <input type="text" class="form-control bg-light border-start-0" id="globalSearch" placeholder="Buscar SKU o producto...">
+          </div>
+          <button class="btn btn-primary-carmesi btn-sm d-flex align-items-center gap-1" onclick="openMovementModal()">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
+            <span class="d-none d-sm-inline">Registrar movimiento</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content-area">
+
+        <!-- VIEW 1: DASHBOARD PRINCIPAL -->
+        <section class="view-section active" id="view-dashboard">
+          <!-- KPIs -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+              <div class="app-card kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-muted small fw-medium">Productos activos</span>
+                  <div class="kpi-icon" style="background: #EFF6FF; color: #1D4ED8;">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiTotalProducts">0</div>
+                <div class="small text-muted mt-1" id="kpiActiveCategoriesLabel">En 0 categorías operativas</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="app-card kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-muted small fw-medium">Valoración total</span>
+                  <div class="kpi-icon" style="background: #DCFCE7; color: #00513C;">
+                    <span class="material-symbols-outlined">payments</span>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiTotalValue">$0.00</div>
+                <div class="small text-muted mt-1">Costo de compra sobre existencias</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="app-card kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-muted small fw-medium">Stock bajo o agotado</span>
+                  <div class="kpi-icon" style="background: #FEF3C7; color: #92400E;">
+                    <span class="material-symbols-outlined">warning</span>
+                  </div>
+                </div>
+                <div class="kpi-value" style="color: var(--primary);" id="kpiLowStock">0</div>
+                <div class="small text-muted mt-1" id="kpiOutStockLabel">0 agotados y 0 en umbral mínimo</div>
+              </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+              <div class="app-card kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="text-muted small fw-medium">Movimientos del mes</span>
+                  <div class="kpi-icon" style="background: #EFF6FF; color: #0369A1;">
+                    <span class="material-symbols-outlined">sync_alt</span>
+                  </div>
+                </div>
+                <div class="kpi-value" id="kpiMovements">0</div>
+                <div class="small text-muted mt-1" id="kpiMovementsBreakdown">0 entradas y 0 salidas</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-8">
+              <div class="app-card p-3 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0">Entradas vs. Salidas por período</h6>
+                    <small class="text-muted">Unidades movilizadas en los últimos 6 meses</small>
+                  </div>
+                  <span class="badge bg-light text-dark border font-mono">Jul – Dic 2026</span>
+                </div>
+                <div style="height: 270px;">
+                  <canvas id="movementsBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+              <div class="app-card p-3 h-100">
+                <div class="mb-3">
+                  <h6 class="fw-bold mb-0">Stock por categoría</h6>
+                  <small class="text-muted">Distribución actual de existencias</small>
+                </div>
+                <div style="height: 270px;" class="d-flex align-items-center justify-content-center">
+                  <canvas id="categoryDoughnutChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom 2-Column Row -->
+          <div class="row g-3">
+            <div class="col-12 col-lg-7">
+              <div class="app-card h-100">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="fw-bold mb-0">Alertas de reposición prioritaria</h6>
+                    <small class="text-muted">Ordenados por criticidad</small>
+                  </div>
+                  <button class="btn btn-sm btn-link text-decoration-none fw-medium p-0" style="color: var(--primary);" onclick="switchView('productos')">Ver catálogo</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead>
+                      <tr>
+                        <th>SKU</th>
+                        <th>Producto</th>
+                        <th class="text-center">Stock / Mín.</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboardAlertsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+              <div class="app-card h-100">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="fw-bold mb-0">Actividad reciente (Kardex)</h6>
+                    <small class="text-muted">Últimas operaciones auditadas</small>
+                  </div>
+                  <button class="btn btn-sm btn-link text-decoration-none fw-medium p-0" style="color: var(--primary);" onclick="switchView('movimientos')">Ver historial</button>
+                </div>
+                <div id="dashboardActivityFeed"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CATÁLOGO DE PRODUCTOS -->
+        <section class="view-section" id="view-productos">
+          <div class="app-card p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex flex-wrap gap-2">
+                <input type="text" id="filterProdSearch" class="form-control form-control-sm" style="width: 210px;" placeholder="Filtrar por SKU, nombre o código...">
+                <select id="filterProdCat" class="form-select form-select-sm" style="width: 175px;">
+                  <option value="">Todas las categorías</option>
+                </select>
+                <select id="filterProdSup" class="form-select form-select-sm" style="width: 185px;">
+                  <option value="">Todos los proveedores</option>
+                </select>
+                <select id="filterProdStatus" class="form-select form-select-sm" style="width: 155px;">
+                  <option value="">Todos los estados</option>
+                  <option value="ok">Disponible</option>
+                  <option value="low">Stock Bajo</option>
+                  <option value="out">Agotado</option>
+                </select>
+              </div>
+              <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="openProductModal()">
+                <span class="material-symbols-outlined" style="font-size: 17px;">add</span> Nuevo producto
+              </button>
+            </div>
+            <!-- Mobile filter chips -->
+            <div class="d-flex d-md-none gap-2 mt-2 flex-wrap">
+              <button type="button" class="filter-chip mobile-prod-chip active" data-status="">Todos</button>
+              <button type="button" class="filter-chip mobile-prod-chip" data-status="low">Stock Bajo</button>
+              <button type="button" class="filter-chip mobile-prod-chip" data-status="out">Agotado</button>
+            </div>
+          </div>
+
+          <div class="info-banner mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="material-symbols-outlined">info</span>
+              <span>El stock físico no es editable desde la ficha del producto. Toda variación debe registrarse en Movimientos (Kardex).</span>
+            </div>
+            <button class="btn btn-sm btn-link fw-semibold text-decoration-none p-0 flex-shrink-0" style="color: #1E40AF;" onclick="switchView('movimientos')">Ir a Kardex</button>
+          </div>
+
+          <div class="app-card">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precios (C / V)</th>
+                    <th class="text-center">Existencias</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <small class="text-muted" id="productsPaginationInfo">Mostrando 0 productos</small>
+              <div class="d-flex gap-1" id="productsPaginationControls"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CATEGORÍAS -->
+        <section class="view-section" id="view-categorias">
+          <div class="app-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <label class="small text-muted fw-medium mb-0">Estado:</label>
+              <select id="filterCatStatus" class="form-select form-select-sm" style="width: 150px;">
+                <option value="">Todas</option>
+                <option value="active">Activas</option>
+                <option value="inactive">Inactivas</option>
+              </select>
+            </div>
+            <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="openCategoryModal()">
+              <span class="material-symbols-outlined" style="font-size: 17px;">add</span> Nueva categoría
+            </button>
+          </div>
+
+          <div class="info-banner mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="material-symbols-outlined">shield</span>
+              <span>Las categorías con productos activos asociados están protegidas contra borrado físico; usa la desactivación lógica para ocultarlas.</span>
+            </div>
+          </div>
+
+          <div class="app-card">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Categoría</th>
+                    <th>Slug</th>
+                    <th>Descripción</th>
+                    <th class="text-center">Productos</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="categoriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PROVEEDORES -->
+        <section class="view-section" id="view-proveedores">
+          <div class="app-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap gap-2">
+              <input type="text" id="filterSupSearch" class="form-control form-control-sm" style="width: 250px;" placeholder="Filtrar por razón social o NIT/RUC...">
+              <select id="filterSupStatus" class="form-select form-select-sm" style="width: 160px;">
+                <option value="">Todos los estados</option>
+                <option value="active">Activos</option>
+                <option value="inactive">Inactivos</option>
+              </select>
+            </div>
+            <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="openSupplierModal()">
+              <span class="material-symbols-outlined" style="font-size: 17px;">add</span> Nuevo proveedor
+            </button>
+          </div>
+
+          <div class="app-card">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Razón social</th>
+                    <th>NIT / RUC</th>
+                    <th>Contacto</th>
+                    <th>Suministros</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: MOVIMIENTOS (KARDEX) -->
+        <section class="view-section" id="view-movimientos">
+          <div class="app-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <select id="filterMovType" class="form-select form-select-sm" style="width: 155px;">
+                <option value="">Todos los tipos</option>
+                <option value="entrada">Entrada</option>
+                <option value="salida">Salida</option>
+                <option value="ajuste">Ajuste</option>
+              </select>
+              <select id="filterMovUser" class="form-select form-select-sm" style="width: 175px;">
+                <option value="">Todos los usuarios</option>
+              </select>
+              <input type="date" id="filterMovFrom" class="form-control form-control-sm" style="width: 145px;" value="2026-12-01" title="Desde">
+              <input type="date" id="filterMovTo" class="form-control form-control-sm" style="width: 145px;" value="2026-12-07" title="Hasta">
+            </div>
+            <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="exportCSV('movements')">
+              <span class="material-symbols-outlined" style="font-size: 17px;">download</span> Exportar CSV
+            </button>
+          </div>
+
+          <div class="app-card">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Fecha y hora</th>
+                    <th>Producto (SKU)</th>
+                    <th>Tipo</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-center">Saldos</th>
+                    <th>Documento / Motivo</th>
+                    <th>Responsable</th>
+                  </tr>
+                </thead>
+                <tbody id="movementsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="p-3 border-top">
+              <small class="text-muted" id="movementsPaginationInfo">Mostrando 0 movimientos</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: REPORTES -->
+        <section class="view-section" id="view-reportes">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 no-print">
+            <div class="segmented-tabs">
+              <button type="button" class="segmented-tab active" data-report-tab="valuation">Valoración de inventario</button>
+              <button type="button" class="segmented-tab" data-report-tab="lowstock">Stock bajo y reposición</button>
+              <button type="button" class="segmented-tab" data-report-tab="movements">Movimientos por fechas</button>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="exportCSV('valuation')">
+                <span class="material-symbols-outlined" style="font-size: 17px;">table_view</span> Exportar Excel / CSV
+              </button>
+              <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="window.print()">
+                <span class="material-symbols-outlined" style="font-size: 17px;">picture_as_pdf</span> Exportar PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Report Panel 1: Valoración -->
+          <div class="report-panel" id="report-panel-valuation">
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div class="app-card kpi-card">
+                  <div class="text-muted small fw-medium mb-1">Valoración total (costo compra)</div>
+                  <div class="kpi-value" id="repTotalCost">$0.00</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="app-card kpi-card">
+                  <div class="text-muted small fw-medium mb-1">Valor potencial de venta</div>
+                  <div class="kpi-value" style="color: var(--tertiary);" id="repTotalSale">$0.00</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="app-card kpi-card">
+                  <div class="text-muted small fw-medium mb-1">Unidades totales en bodega</div>
+                  <div class="kpi-value" id="repTotalUnits">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-card">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Consolidado por categoría</h6>
+                <span class="small text-muted font-mono">Corte al 07/12/2026</span>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Categoría</th>
+                      <th class="text-center">Referencias</th>
+                      <th class="text-center">Unidades</th>
+                      <th class="text-end">Valor costo</th>
+                      <th class="text-end">Participación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsCategoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report Panel 2: Stock Bajo -->
+          <div class="report-panel d-none" id="report-panel-lowstock">
+            <div class="app-card">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Productos en Stock Bajo o Agotado</h6>
+                <button class="btn btn-outline-subtle btn-sm" onclick="exportCSV('low_stock')">Descargar CSV</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Producto</th>
+                      <th>Proveedor</th>
+                      <th class="text-center">Stock / Mín.</th>
+                      <th class="text-center">Reposición sugerida</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsLowStockBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Report Panel 3: Movimientos -->
+          <div class="report-panel d-none" id="report-panel-movements">
+            <div class="app-card">
+              <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0">Resumen de Movimientos</h6>
+                <button class="btn btn-outline-subtle btn-sm" onclick="exportCSV('movements')">Descargar CSV</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Tipo</th>
+                      <th>Producto</th>
+                      <th class="text-center">Cantidad</th>
+                      <th>Referencia</th>
+                      <th>Responsable</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsMovementsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: USUARIOS Y ROLES -->
+        <section class="view-section" id="view-usuarios">
+          <div class="app-card p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap gap-2">
+              <select id="filterUserRole" class="form-select form-select-sm" style="width: 185px;">
+                <option value="">Todos los roles</option>
+                <option value="admin">Administrador</option>
+                <option value="almacenista">Almacenista</option>
+                <option value="auditor">Auditor / Gerente</option>
+              </select>
+              <select id="filterUserStatus" class="form-select form-select-sm" style="width: 160px;">
+                <option value="">Todos los estados</option>
+                <option value="active">Activos</option>
+                <option value="inactive">Inactivos</option>
+              </select>
+            </div>
+            <button class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1" onclick="openUserModal()">
+              <span class="material-symbols-outlined" style="font-size: 17px;">add</span> Nuevo usuario
+            </button>
+          </div>
+
+          <div class="app-card">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol RBAC</th>
+                    <th>Último acceso</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCTO -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" id="productForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="productModalTitle">Nuevo Producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="prodId">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">SKU *</label>
+              <input type="text" class="form-control font-mono" id="prodSku" required placeholder="Ej: FER-2081">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Código de barras</label>
+              <input type="text" class="form-control font-mono" id="prodBarcode" placeholder="7701023482081">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Unidad de medida *</label>
+              <input type="text" class="form-control" id="prodUnit" required value="Unidad" placeholder="Unidad, Par, Caja...">
+            </div>
+            <div class="col-md-12">
+              <label class="form-label small fw-semibold">Nombre del Producto *</label>
+              <input type="text" class="form-control" id="prodName" required placeholder="Ej: Disco de Corte Metal 7&quot;">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Categoría *</label>
+              <select class="form-select" id="prodCategory" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Proveedor *</label>
+              <select class="form-select" id="prodSupplier" required></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">P. Compra ($) *</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="prodBuyPrice" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">P. Venta ($) *</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="prodSellPrice" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Stock Inicial *</label>
+              <input type="number" min="0" class="form-control" id="prodStock" required value="0">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Stock Mínimo *</label>
+              <input type="number" min="0" class="form-control" id="prodMinStock" required value="5">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-carmesi">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MOVIMIENTO -->
+  <div class="modal fade" id="movementModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="movementForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Registrar Movimiento de Inventario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Producto *</label>
+            <select class="form-select" id="movProduct" required></select>
+            <div class="form-text font-mono" id="movStockHint">Stock disponible actual: -</div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Tipo *</label>
+              <select class="form-select" id="movType" required>
+                <option value="entrada">Entrada (+)</option>
+                <option value="salida">Salida (-)</option>
+                <option value="ajuste">Ajuste (+)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Cantidad *</label>
+              <input type="number" min="1" class="form-control" id="movQty" required value="1">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Documento de Referencia</label>
+            <input type="text" class="form-control font-mono" id="movRef" placeholder="Ej: FAC-0912 / PED-418">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Motivo / Observación *</label>
+            <input type="text" class="form-control" id="movReason" required placeholder="Ej: Reposición de proveedor">
+          </div>
+          <div class="alert alert-danger py-2 small d-none mb-0" id="movError"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-carmesi">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CATEGORÍA -->
+  <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="categoryForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Nueva Categoría</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nombre *</label>
+            <input type="text" class="form-control" id="catName" required placeholder="Ej: Abrasivos y Soldadura">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Descripción</label>
+            <textarea class="form-control" id="catDesc" rows="2" placeholder="Descripción breve..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-carmesi">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PROVEEDOR -->
+  <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="supplierForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Nuevo Proveedor</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">NIT / RUC *</label>
+            <input type="text" class="form-control font-mono" id="supTax" required placeholder="Ej: 900.451.220-1">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Razón Social *</label>
+            <input type="text" class="form-control" id="supName" required placeholder="Ej: Aceros Industriales S.A.S.">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Dirección</label>
+            <input type="text" class="form-control" id="supAddress" placeholder="Ej: Zona Industrial Bodega 5">
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Contacto *</label>
+              <input type="text" class="form-control" id="supContact" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Teléfono *</label>
+              <input type="text" class="form-control" id="supPhone" required>
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Correo electrónico</label>
+            <input type="email" class="form-control" id="supEmail" placeholder="ventas@empresa.co">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-carmesi">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: USUARIO -->
+  <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" id="userForm">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Nuevo Usuario</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nombre completo *</label>
+            <input type="text" class="form-control" id="usrName" required placeholder="Ej: Andrea Rojas">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Correo institucional *</label>
+            <input type="email" class="form-control" id="usrEmail" required placeholder="andrea.rojas@ferreindustrial.co">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Rol RBAC *</label>
+            <select class="form-select" id="usrRole" required>
+              <option value="almacenista">Almacenista</option>
+              <option value="auditor">Auditor / Gerente</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-subtle" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-carmesi">Crear Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg">Acción completada</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/data/mockData.js"></script>
+  <script src="js/utils/helpers.js"></script>
+  <script src="js/core/navigation.js"></script>
+  <script src="js/modules/dashboard.js"></script>
+  <script src="js/modules/products.js"></script>
+  <script src="js/modules/categories.js"></script>
+  <script src="js/modules/proveedores.js"></script>
+  <script src="js/modules/movements.js"></script>
+  <script src="js/modules/reports.js"></script>
+  <script src="js/modules/users.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
